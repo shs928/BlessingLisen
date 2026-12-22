@@ -13,9 +13,19 @@
 
 **聆记（Lisen）** 是一款基于 Tauri v2 + Rust + React 构建的本地优先桌面应用，面向个人效率、课程学习、会议记录与视频字幕制作场景。所有语音转写均在本地完成，支持 GPU/CPU 加速，体积轻巧、界面简洁，并针对中文与国内网络环境做了开箱即用优化。
 
-## 快速安装（国内直链，无需访问 GitHub）
+## 快速安装（支持 Windows & macOS）
 
-- **Windows 安装包（x64，内置转写引擎、FFmpeg 与 yt-dlp，约 65 MB）**：  
+### 方式一：GitHub Releases 官方下载（Win / macOS 全套）
+前往 [GitHub Releases v1.0.0](https://github.com/shs928/BlessingLisen/releases/tag/v1.0.0) 按系统下载（均已内置转写引擎、FFmpeg 与 `yt-dlp`）：
+
+| 适用系统 | 安装包文件 | 说明 |
+| :--- | :--- | :--- |
+| **Windows 10/11（64位）** | [Lisen_1.0.0_x64-setup.exe](https://github.com/shs928/BlessingLisen/releases/download/v1.0.0/Lisen_1.0.0_x64-setup.exe) | 双击安装；如遇 SmartScreen 弹窗点「更多信息 → 仍要运行」 |
+| **macOS 全系苹果 M 芯片（M1～M5/M6 等 ARM64）** | [Lisen_1.0.0_aarch64.dmg](https://github.com/shs928/BlessingLisen/releases/download/v1.0.0/Lisen_1.0.0_aarch64.dmg) | 拖入「应用程序」；首次打开若提示未签名执行 `xattr -cr /Applications/Lisen.app` |
+| **macOS Intel 芯片（x86_64）** | [Lisen_1.0.0_x64.dmg](https://github.com/shs928/BlessingLisen/releases/download/v1.0.0/Lisen_1.0.0_x64.dmg) | 同上 |
+
+### 方式二：国内高速直链（无需访问 GitHub）
+- **Windows 安装包（x64，约 66 MB）**：  
   [点击直接下载 Lisen_1.0.0_x64-setup.exe](https://blessing-lisen-1300082239.cos.ap-guangzhou.myqcloud.com/releases/Lisen_1.0.0_x64-setup.exe)
 - **默认语音模型（Whisper Large v3 Turbo，约 1.51 GB，首次打开软件也会自动走此国内直链高速下载）**：  
   [离线模型直链 ggml-large-v3-turbo.bin](https://blessing-lisen-1300082239.cos.ap-guangzhou.myqcloud.com/models/ggml-large-v3-turbo.bin)
@@ -75,12 +85,14 @@ pnpm install
   - `desktop/src-tauri/binaries/vibe-server-x86_64-pc-windows-msvc.exe`
   - `desktop/src-tauri/binaries/ffmpeg-x86_64-pc-windows-msvc.exe`
   - `desktop/src-tauri/binaries/yt-dlp-x86_64-pc-windows-msvc.exe`（内置后无需联网访问 GitHub 下载）
-- **macOS (Apple Silicon)**：
+- **macOS (Apple Silicon 全系 M 芯片)**：
   - `desktop/src-tauri/binaries/vibe-server-aarch64-apple-darwin`
   - `desktop/src-tauri/binaries/ffmpeg-aarch64-apple-darwin`
+  - `desktop/src-tauri/binaries/yt-dlp-aarch64-apple-darwin`
 - **macOS (Intel)**：
   - `desktop/src-tauri/binaries/vibe-server-x86_64-apple-darwin`
   - `desktop/src-tauri/binaries/ffmpeg-x86_64-apple-darwin`
+  - `desktop/src-tauri/binaries/yt-dlp-x86_64-apple-darwin`
 
 也可运行仓库内的脚本自动拉取对应平台的预编译引擎（版本号见 `.server-version`），或从 `server/` 目录自行从源码编译。
 

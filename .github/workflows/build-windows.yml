@@ -1,0 +1,109 @@
+name: Build Windows Installer
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/build-windows.yml'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (e.g. v1.0.0)'
+        required: false
+        default: 'v1.0.0'
+        type: string
+
+jobs:
+  build-windows:
+    timeout-minutes: 90
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: desktop/package.json
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Setup chore
+        uses: getchore/setup-chore@v1
+        with:
+          version: v1.6.0
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install frontend dependencies
+        run: pnpm install
+        working-directory: ./desktop
+
+      - name: Fetch vibe-server and ffmpeg sidecars
+        run: chore setup x86_64-pc-windows-msvc
+
+      - name: Fetch bundled yt-dlp sidecar for Windows
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "desktop/src-tauri/binaries" | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" `
+            -OutFile "desktop/src-tauri/binaries/yt-dlp-x86_64-pc-windows-msvc.exe"
+          Get-Item "desktop/src-tauri/binaries/yt-dlp-x86_64-pc-windows-msvc.exe"
+
+      - name: Build Lisen Windows NSIS installer
+        working-directory: ./desktop
+        run: pnpm exec tauri build --target x86_64-pc-windows-msvc --bundles nsis
+
+      - name: Verify NSIS installer output
+        shell: pwsh
+        run: |
+          $exe = Get-Item "target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe"
+          $exe | Select-Object Name, Length | Format-Table -AutoSize
+
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lisen-windows-x64
+          path: target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+          if-no-files-found: error
+
+      - name: Publish Windows installer to GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ inputs.tag || 'v1.0.0' }}
+        run: |
+          EXE_PATH=$(ls target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe | head -n 1)
+          cat > release_notes.md <<EOF
+          ## 聆记 · BlessingLisen ${TAG_NAME}
+
+          跨平台纯本地离线音视频转文字、AI 双语字幕、网课/会议录音与 B站/YouTube 链接直转桌面工具（均已内置转写引擎、FFmpeg 与 yt-dlp）。
+
+          ### 安装包说明
+          - **Windows 10/11（64位）**：\`Lisen_1.0.0_x64-setup.exe\`（如遇 Windows SmartScreen 提示，点击「更多信息 → 仍要运行」即可）
+          - **macOS 全系苹果 M 芯片（M1～M5/M6 及后续所有 ARM64 M 系列）**：\`Lisen_1.0.0_aarch64.dmg\`
+          - **macOS Intel 芯片（x86_64）**：\`Lisen_1.0.0_x64.dmg\`
+
+          > **macOS 首次打开提示「已损坏 / 无法验证开发者」解决方法**：将 Lisen 拖入「应用程序」后，在终端运行 \`xattr -cr /Applications/Lisen.app\` 回车即可永久放行。
+          EOF
+          sed -i 's/^          //' release_notes.md
+          if gh release view "$TAG_NAME" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" "$EXE_PATH" --repo "${{ github.repository }}" --clobber
+            gh release edit "$TAG_NAME" --repo "${{ github.repository }}" --notes-file release_notes.md
+          else
+            gh release create "$TAG_NAME" "$EXE_PATH" --repo "${{ github.repository }}" --title "聆记 Lisen $TAG_NAME" --notes-file release_notes.md
+          fi

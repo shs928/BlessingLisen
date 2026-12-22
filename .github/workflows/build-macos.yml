@@ -125,5 +125,5 @@ jobs:
             gh release create "$TAG_NAME" release-assets/*.dmg \
               --repo "${{ github.repository }}" \
               --title "聆记 Lisen $TAG_NAME" \
-              --notes "聆记 Lisen $TAG_NAME 跨平台离线音视频转文字、AI 双语字幕与会议纪要桌面端。包含 macOS Apple Silicon (M1-M4, aarch64) 与 Intel (x64) 安装包。"
+              --notes "聆记 Lisen $TAG_NAME 跨平台离线音视频转文字、AI 双语字幕与会议纪要桌面端。包含 macOS 全系苹果 M 芯片 (Apple Silicon, aarch64) 与 Intel (x64) 安装包。"
           fi
