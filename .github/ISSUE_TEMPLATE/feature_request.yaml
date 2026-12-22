@@ -1,0 +1,18 @@
+name: Feature Request
+description: 功能建议 / Suggest an idea
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+    - type: markdown
+      attributes:
+          value: |
+              欢迎为 **聆记（BlessingLisen）** 提出功能建议！提交前建议先查看 [现有功能建议](https://github.com/shs928/BlessingLisen/issues)。
+
+    - type: textarea
+      id: describe-the-feature
+      attributes:
+          label: 功能描述 / Describe the feature
+          description: 请说明你希望增加的功能及使用场景。
+          placeholder: 详细描述功能想法...
+      validations:
+          required: true

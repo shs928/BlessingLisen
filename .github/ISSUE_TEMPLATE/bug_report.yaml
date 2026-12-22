@@ -1,0 +1,44 @@
+name: Bug Report
+description: 反馈问题 / Report a bug
+labels: ["bug"]
+body:
+    - type: markdown
+      attributes:
+          value: |
+              感谢提交问题反馈！创建前请先搜索 [已有 Issues](https://github.com/shs928/BlessingLisen/issues?q=is:issue+label:bug+)。
+              你也可以在「聆记 Lisen → 设置 → 通用 → 报告问题」一键附带环境与日志信息。
+
+    - type: textarea
+      id: what-happened
+      attributes:
+          label: 问题描述 / What happened?
+          description: 请说明你的操作、实际现象以及预期结果。
+          placeholder: 描述发生了什么、你原本预期出现什么效果。
+      validations:
+          required: true
+    - type: textarea
+      id: steps-to-reproduce
+      attributes:
+          label: 复现步骤 / Steps to reproduce
+          description: 从启动应用开始的最短复现路径。
+          placeholder: |
+              1. 打开聆记 Lisen 并选择模型
+              2. 导入音视频文件或粘贴 B站/YouTube 链接
+              3. 描述异常出现的环节
+      validations:
+          required: true
+    - type: dropdown
+      id: os
+      attributes:
+          label: 操作系统 / OS
+          multiple: true
+          options:
+              - Windows
+              - macOS
+              - Linux
+    - type: textarea
+      id: logs
+      attributes:
+          label: 相关日志 / Relevant log output
+          description: 可直接粘贴应用日志（会自动以代码块格式化）。
+          render: shell
