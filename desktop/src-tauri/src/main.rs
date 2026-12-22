@@ -165,6 +165,7 @@ async fn main() -> Result<()> {
             cmd::app::show_temp_path,
             cmd::files::get_ffmpeg_path,
             cmd::subtitles::export_video_with_subtitles,
+            cmd::ytdlp::has_ytdlp,
             cmd::ytdlp::download_audio,
             cmd::ytdlp::download_ytdlp,
             cmd::ytdlp::get_temp_path,

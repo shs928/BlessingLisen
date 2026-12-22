@@ -15,8 +15,9 @@
 				"url": "https://huggingface.co/openai/whisper-large-v3-turbo"
 			},
 			"license": "MIT",
-			"url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin",
+			"url": "https://blessing-lisen-1300082239.cos.ap-guangzhou.myqcloud.com/models/ggml-large-v3-turbo.bin",
 			"mirrors": [
+				"https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin",
 				"https://huggingface.co/vibe-app/whisper-large-v3-turbo-gguf/resolve/main/ggml-large-v3-turbo.bin",
 				"https://github.com/thewh1teagle/vibe/releases/download/model-files-v1.0/ggml-large-v3-turbo.bin"
 			],

@@ -34,4 +34,11 @@ describe('resolveModelDownloadUrls', () => {
 		expect(resolved.url).toBe(GH_URL)
 		expect(resolved.mirrors).toEqual([])
 	})
+
+	it('keeps direct domestic COS primary URL ahead of hf-mirror fallback', () => {
+		const cosUrl = 'https://blessing-lisen-1300082239.cos.ap-guangzhou.myqcloud.com/models/ggml-large-v3-turbo.bin'
+		const resolved = resolveModelDownloadUrls(cosUrl, [HF_URL, GH_URL], true)
+		expect(resolved.url).toBe(cosUrl)
+		expect(resolved.mirrors).toEqual([MIRROR_URL, HF_URL, GH_URL])
+	})
 })

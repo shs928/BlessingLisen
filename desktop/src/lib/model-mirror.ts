@@ -32,11 +32,21 @@ export function shouldPreferChinaMirror(): boolean {
 	return readConfig<boolean>(CONFIG_KEYS.useChinaMirror, defaultPreferChinaMirror())
 }
 
+function isBlockedInChinaHost(url: string): boolean {
+	try {
+		const host = new URL(url).hostname.toLowerCase()
+		return host === 'huggingface.co' || host === 'github.com' || host.endsWith('.github.com') || host.endsWith('.githubusercontent.com')
+	} catch {
+		return false
+	}
+}
+
 /**
  * Builds the primary URL and ordered fallback mirrors for a model download.
  *
- * - When `preferChinaMirror` is true, any `hf-mirror.com` URL is tried first and the original
- *   Hugging Face URL (plus existing mirrors) stays in `mirrors` as automatic fallback.
+ * - When `preferChinaMirror` is true: if `primaryUrl` already points to a direct domestic/CDN host
+ *   (such as Tencent Cloud COS), keep it first and place `hf-mirror.com` right behind it as fast
+ *   fallback; otherwise (Hugging Face / GitHub primary) try `hf-mirror.com` first.
  * - When `preferChinaMirror` is false, the original URL stays first and `hf-mirror.com` is
  *   appended to `mirrors` as an extra fallback if Hugging Face is unreachable.
  */
@@ -52,7 +62,12 @@ export function resolveModelDownloadUrls(
 		if (mirrored && !hfMirrors.includes(mirrored)) hfMirrors.push(mirrored)
 	}
 
-	const ordered = preferChinaMirror ? [...hfMirrors, ...raw] : [...raw, ...hfMirrors]
+	const keepDirectPrimaryFirst = Boolean(primaryUrl) && !isBlockedInChinaHost(primaryUrl)
+	const ordered = preferChinaMirror
+		? keepDirectPrimaryFirst
+			? [primaryUrl, ...hfMirrors, ...raw.slice(1)]
+			: [...hfMirrors, ...raw]
+		: [...raw, ...hfMirrors]
 	const deduped: string[] = []
 	for (const item of ordered) {
 		if (!deduped.includes(item)) deduped.push(item)

@@ -1,8 +1,8 @@
 export const aboutURL = 'https://github.com/shs928/BlessingLisen'
 export const repoURL = 'https://github.com/shs928/BlessingLisen'
 export const updateVersionURL = 'https://github.com/shs928/BlessingLisen/releases/latest'
-/** The model catalog, kept in the repository so updates can reach installed apps when online. */
-export const modelCatalogURL = 'https://raw.githubusercontent.com/shs928/BlessingLisen/main/desktop/src/lib/models.json'
+/** The model catalog hosted on Tencent Cloud COS for fast direct access in China. */
+export const modelCatalogURL = 'https://blessing-lisen-1300082239.cos.ap-guangzhou.myqcloud.com/models.json'
 /** Release notes on GitHub Releases. */
 export const changelogURL = (version?: string) =>
 	version ? `https://github.com/shs928/BlessingLisen/releases/tag/v${version}` : 'https://github.com/shs928/BlessingLisen/releases'

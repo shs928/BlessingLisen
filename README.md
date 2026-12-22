@@ -13,6 +13,15 @@
 
 **聆记（Lisen）** 是一款基于 Tauri v2 + Rust + React 构建的本地优先桌面应用，面向个人效率、课程学习、会议记录与视频字幕制作场景。所有语音转写均在本地完成，支持 GPU/CPU 加速，体积轻巧、界面简洁，并针对中文与国内网络环境做了开箱即用优化。
 
+## 快速安装（国内直链，无需访问 GitHub）
+
+- **Windows 安装包（x64，内置转写引擎、FFmpeg 与 yt-dlp，约 65 MB）**：  
+  [点击直接下载 Lisen_1.0.0_x64-setup.exe](https://blessing-lisen-1300082239.cos.ap-guangzhou.myqcloud.com/releases/Lisen_1.0.0_x64-setup.exe)
+- **默认语音模型（Whisper Large v3 Turbo，约 1.51 GB，首次打开软件也会自动走此国内直链高速下载）**：  
+  [离线模型直链 ggml-large-v3-turbo.bin](https://blessing-lisen-1300082239.cos.ap-guangzhou.myqcloud.com/models/ggml-large-v3-turbo.bin)
+
+> 安装后无需科学上网即可完成首次模型下载与 B站视频链接直转；如需纯离线使用，将上述 `.bin` 模型放入软件「设置 → 模型 → 模型文件夹」即可。
+
 ## 核心特性
 
 ### 1. 本地音视频出字幕 & 字幕合成
@@ -63,6 +72,7 @@ pnpm install
 - **Windows (x64)**：
   - `desktop/src-tauri/binaries/vibe-server-x86_64-pc-windows-msvc.exe`
   - `desktop/src-tauri/binaries/ffmpeg-x86_64-pc-windows-msvc.exe`
+  - `desktop/src-tauri/binaries/yt-dlp-x86_64-pc-windows-msvc.exe`（内置后无需联网访问 GitHub 下载）
 - **macOS (Apple Silicon)**：
   - `desktop/src-tauri/binaries/vibe-server-aarch64-apple-darwin`
   - `desktop/src-tauri/binaries/ffmpeg-aarch64-apple-darwin`

@@ -16,6 +16,11 @@ async function getBinaryPath() {
 }
 
 export async function exists() {
+	try {
+		if (await invoke<boolean>('has_ytdlp')) return true
+	} catch {
+		// Fall back to checking appLocalDataDir directly in tests/older runtimes.
+	}
 	const binaryPath = await getBinaryPath()
 	return await fs.exists(binaryPath)
 }

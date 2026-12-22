@@ -40,6 +40,47 @@ fn get_binary_name() -> &'static str {
     }
 }
 
+fn bundled_ytdlp_name() -> &'static str {
+    if cfg!(windows) {
+        "yt-dlp.exe"
+    } else {
+        "yt-dlp"
+    }
+}
+
+/// Resolves `yt-dlp`: prefers a user-downloaded copy in app local data (allowing manual updates),
+/// then falls back to the sidecar bundled beside the executable/resources so users can transcribe
+/// Bilibili/YouTube links out of the box without accessing GitHub.
+pub fn resolve_ytdlp_path(app_handle: &AppHandle) -> Option<PathBuf> {
+    if let Ok(folder) = app_handle.path().app_local_data_dir() {
+        let downloaded = folder.join(get_binary_name());
+        if downloaded.is_file() {
+            return Some(strip_verbatim_prefix(downloaded));
+        }
+    }
+    let bundled = bundled_ytdlp_name();
+    if let Ok(resource_dir) = app_handle.path().resource_dir() {
+        let sidecar = resource_dir.join(bundled);
+        if sidecar.is_file() {
+            return Some(strip_verbatim_prefix(sidecar));
+        }
+    }
+    if let Ok(exe_path) = std::env::current_exe() {
+        if let Some(exe_dir) = exe_path.parent() {
+            let sidecar = exe_dir.join(bundled);
+            if sidecar.is_file() {
+                return Some(strip_verbatim_prefix(sidecar));
+            }
+        }
+    }
+    None
+}
+
+#[tauri::command]
+pub fn has_ytdlp(app_handle: AppHandle) -> bool {
+    resolve_ytdlp_path(&app_handle).is_some()
+}
+
 #[tauri::command]
 pub async fn get_latest_ytdlp_version() -> CommandResult<String> {
     let client = reqwest::Client::builder().user_agent("vibe-app").build()?;
@@ -239,9 +280,8 @@ pub async fn download_audio(
     let out_path = validate_out_path(&out_path, &get_vibe_temp_folder())?;
     let out_path = out_path.to_string_lossy().to_string();
     let cookies_browser = validate_cookies_browser(cookies_from_browser.as_deref())?;
-    let name = get_binary_name();
-    let path = app_handle.path().app_local_data_dir().context("Can't get data directory")?;
-    let path = path.join(name);
+    let path = resolve_ytdlp_path(&app_handle)
+        .ok_or_else(|| eyre!("yt-dlp binary was not found. Reinstall the app or download yt-dlp."))?;
     tracing::debug!("path is {}", path.display());
     let ffmpeg_path = crate::ffmpeg::recording_ffmpeg_path(&app_handle)
         .map(strip_verbatim_prefix)
