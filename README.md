@@ -21,6 +21,8 @@
   [离线模型直链 ggml-large-v3-turbo.bin](https://blessing-lisen-1300082239.cos.ap-guangzhou.myqcloud.com/models/ggml-large-v3-turbo.bin)
 
 > 安装后无需科学上网即可完成首次模型下载与 B站视频链接直转；如需纯离线使用，将上述 `.bin` 模型放入软件「设置 → 模型 → 模型文件夹」即可。
+>
+> 📖 **完整图文使用说明书（含 8 张全流程界面截图、AI 配置与 FAQ）**：请查看 [docs/USER_GUIDE.md](./docs/USER_GUIDE.md)
 
 ## 核心特性
 
