@@ -1,0 +1,129 @@
+name: Build macOS Installers
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (e.g. v1.0.0)'
+        required: false
+        default: 'v1.0.0'
+        type: string
+
+jobs:
+  build-macos:
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch_label: "apple-silicon"
+            target_triple: "aarch64-apple-darwin"
+          - arch_label: "intel"
+            target_triple: "x86_64-apple-darwin"
+
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: desktop/package.json
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Setup chore
+        uses: getchore/setup-chore@v1
+        with:
+          version: v1.6.0
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+
+      - name: Install Rust stable with macOS targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Install frontend dependencies
+        run: pnpm install
+        working-directory: ./desktop
+
+      - name: Fetch vibe-server and ffmpeg sidecars
+        run: chore setup ${{ matrix.target_triple }}
+
+      - name: Fetch universal yt-dlp sidecar for macOS
+        run: |
+          mkdir -p desktop/src-tauri/binaries
+          curl -fsSL "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos" \
+            -o "desktop/src-tauri/binaries/yt-dlp-${{ matrix.target_triple }}"
+          chmod 755 "desktop/src-tauri/binaries/yt-dlp-${{ matrix.target_triple }}"
+          file "desktop/src-tauri/binaries/yt-dlp-${{ matrix.target_triple }}"
+
+      - name: Build Lisen macOS app and DMG (${{ matrix.target_triple }})
+        working-directory: ./desktop
+        run: pnpm exec tauri build --target ${{ matrix.target_triple }} --bundles app,dmg
+
+      - name: Verify bundled binaries and DMG output
+        run: |
+          BUNDLE_DIR="target/${{ matrix.target_triple }}/release/bundle"
+          ls -lh "$BUNDLE_DIR/dmg/"
+          ls -lh "$BUNDLE_DIR/macos/Lisen.app/Contents/MacOS/"
+          if [ "${{ matrix.target_triple }}" = "aarch64-apple-darwin" ]; then
+            "$BUNDLE_DIR/macos/Lisen.app/Contents/MacOS/yt-dlp" --version
+            "$BUNDLE_DIR/macos/Lisen.app/Contents/MacOS/ffmpeg" -version | head -n 1
+          fi
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lisen-macos-${{ matrix.arch_label }}
+          path: target/${{ matrix.target_triple }}/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+
+  publish-release:
+    needs: [build-macos]
+    if: success()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Apple Silicon DMG
+        uses: actions/download-artifact@v4
+        with:
+          name: lisen-macos-apple-silicon
+          path: release-assets
+
+      - name: Download Intel DMG
+        uses: actions/download-artifact@v4
+        with:
+          name: lisen-macos-intel
+          path: release-assets
+
+      - name: List release assets
+        run: ls -lh release-assets
+
+      - name: Publish macOS DMGs to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || inputs.tag }}
+        run: |
+          if gh release view "$TAG_NAME" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" release-assets/*.dmg --repo "${{ github.repository }}" --clobber
+          else
+            gh release create "$TAG_NAME" release-assets/*.dmg \
+              --repo "${{ github.repository }}" \
+              --title "聆记 Lisen $TAG_NAME" \
+              --notes "聆记 Lisen $TAG_NAME 跨平台离线音视频转文字、AI 双语字幕与会议纪要桌面端。包含 macOS Apple Silicon (M1-M4, aarch64) 与 Intel (x64) 安装包。"
+          fi

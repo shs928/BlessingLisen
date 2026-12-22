@@ -81,6 +81,20 @@ jobs:
             - name: Fetch the sidecars for ${{ matrix.target_triple }}
               run: chore setup ${{ matrix.target_triple }}
 
+            - name: Fetch bundled yt-dlp sidecar (macOS)
+              if: runner.os == 'macOS'
+              run: |
+                  curl -fsSL "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos" \
+                    -o "desktop/src-tauri/binaries/yt-dlp-${{ matrix.target_triple }}"
+                  chmod 755 "desktop/src-tauri/binaries/yt-dlp-${{ matrix.target_triple }}"
+
+            - name: Fetch bundled yt-dlp sidecar (Windows)
+              if: runner.os == 'Windows'
+              shell: pwsh
+              run: |
+                  Invoke-WebRequest -Uri "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" `
+                    -OutFile "desktop/src-tauri/binaries/yt-dlp-${{ matrix.target_triple }}.exe"
+
             - name: Setup macOS signing env
               if: matrix.platform == 'macos-latest' && inputs.sign-macos
               run: |

@@ -15,7 +15,6 @@ require 1.6.0
 # so a green local run means the same commands ran.
 
 include handoff/handoff.chore
-include website/website.chore
 include e2e/e2e.chore
 
 # The server release the app ships, a server-v* tag of this repository.

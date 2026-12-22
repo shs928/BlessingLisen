@@ -3,10 +3,10 @@
 <plist version="1.0">
 <dict>
     <key>NSMicrophoneUsageDescription</key>
-    <string>This app requires microphone access to record audio.</string>
+    <string>聆记 Lisen 需要访问麦克风以录制语音并转写文字。</string>
     <key>NSAudioCaptureUsageDescription</key>
-    <string>This app requires system audio access to record your device's audio output.</string>
+    <string>聆记 Lisen 需要系统音频权限以录制网课或线上会议声音。</string>
     <key>NSSystemExtensionUsageDescription</key>
-    <string>This app requires system extension access to capture audio output.</string>
+    <string>聆记 Lisen 需要音频扩展权限以捕获设备声音输出。</string>
 </dict>
 </plist>
